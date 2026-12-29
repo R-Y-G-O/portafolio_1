@@ -10,6 +10,7 @@ module.exports = function(eleventyConfig) {
   eleventyConfig.addPassthroughCopy("imagenes");
   eleventyConfig.addPassthroughCopy("videos");
   eleventyConfig.addPassthroughCopy("cv");
+  eleventyConfig.addPassthroughCopy("certificados");
   eleventyConfig.addPassthroughCopy("proyectos_realizados");
 
   return {

@@ -944,6 +944,90 @@ function initFaqAccordion() {
 }
 
 /* =============================================
+   PROYECTO ALEATORIO EN INICIO
+   ============================================= */
+function initRandomProject() {
+  const container = document.getElementById('randomProjectContainer');
+  if (!container) return;
+
+  const keys = Object.keys(projectData);
+  if (keys.length === 0) return;
+
+  let currentKey = null;
+
+  function renderRandom(avoidKey = null) {
+    const pool = keys.length > 1 && avoidKey
+      ? keys.filter(k => k !== avoidKey)
+      : keys;
+    const key = pool[Math.floor(Math.random() * pool.length)];
+    currentKey = key;
+
+    const data = projectData[key];
+    const action = getProjectAction(key);
+    const hasImg = data.images && data.images.length > 0;
+
+    let primaryBtn = '';
+    if (action.type === 'link') {
+      primaryBtn = `<a href="${action.value}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary">
+        <i class="fa-solid fa-eye"></i> Ver sitio</a>`;
+    } else if (action.type === 'video') {
+      primaryBtn = `<button type="button" class="btn btn-sm btn-play" onclick="openProject('${key}')">
+        <i class="fa-solid fa-play"></i> Ver demo</button>`;
+    } else if (action.type === 'images') {
+      primaryBtn = `<button type="button" class="btn btn-sm btn-gallery" onclick="openProject('${key}')">
+        <i class="fa-solid fa-images"></i> Ver capturas</button>`;
+    } else {
+      primaryBtn = `<button type="button" class="btn btn-sm btn-none" onclick="openNotFoundModal('${key}')">
+        <i class="fa-solid fa-image-slash"></i> Sin vista previa</button>`;
+    }
+
+    const mediaHtml = hasImg
+      ? `<picture>
+          <source type="image/webp" srcset="${getWebpSrcSet(data.images[0])}" sizes="(max-width: 768px) 100vw, 450px" />
+          <img src="${data.images[0]}" alt="${data.title}" loading="lazy" decoding="async" />
+        </picture>`
+      : `<div class="project-img-placeholder"><i class="${data.icon}"></i></div>`;
+
+    const techHtml = (data.tech || [])
+      .slice(0, 5)
+      .map(t => `<span class="tech-tag">${t}</span>`)
+      .join('');
+
+    container.innerHTML = `
+      <article class="random-project-card">
+        <div class="random-project-media">
+          ${mediaHtml}
+        </div>
+        <div class="random-project-body">
+          <div class="random-project-meta">
+            <span class="project-badge ${data.badgeClass || ''}">${data.badge}</span>
+            <span><i class="fa-solid fa-calendar"></i> ${data.year || ''}</span>
+            <span><i class="fa-solid fa-user-gear"></i> ${data.role || ''}</span>
+          </div>
+          <h3 class="random-project-title">${data.title}</h3>
+          <p class="random-project-desc">${data.desc}</p>
+          ${data.result ? `<p class="random-project-result"><strong>Resultado:</strong> ${data.result}</p>` : ''}
+          <div class="project-tech">${techHtml}</div>
+          <div class="random-project-actions">
+            ${primaryBtn}
+            <button type="button" class="btn btn-sm btn-outline" onclick="openModal('${key}')">
+              <i class="fa-solid fa-circle-info"></i> Ver detalles
+            </button>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  renderRandom();
+
+  const shuffleBtn = document.getElementById('shuffleProjectBtn');
+  if (shuffleBtn) {
+    shuffleBtn.addEventListener('click', () => renderRandom(currentKey));
+  }
+}
+
+/* =============================================
    INICIALIZACIÓN
    ============================================= */
 document.addEventListener('DOMContentLoaded', () => {
@@ -964,6 +1048,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Acordeón FAQ
   initFaqAccordion();
+
+  // Proyecto aleatorio en inicio
+  initRandomProject();
 
   // Botones dinámicos por proyecto
   renderProjectButtons();
