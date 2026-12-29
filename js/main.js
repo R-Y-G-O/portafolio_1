@@ -239,7 +239,10 @@ function renderProjectButtons() {
     links.innerHTML = primaryBtn + `
       <button class="btn btn-sm btn-outline" onclick="openModal('${key}')">
         <i class="fa-solid fa-circle-info"></i> Detalles
-      </button>`;
+      </button>` +
+      `<a href="${data.repo || 'https://github.com/R-Y-G-O?tab=repositories'}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline" title="Ver repositorios en GitHub">
+        <i class="fa-brands fa-github"></i> GitHub
+      </a>`;
   });
 }
 
@@ -373,8 +376,17 @@ navToggle.setAttribute('aria-expanded', 'false');
 
 window.addEventListener('scroll', () => {
   navbar.classList.toggle('scrolled', window.scrollY > 50);
-  document.getElementById('scrollTop').classList.toggle('visible', window.scrollY > 400);
-});
+  const scrollBtn = document.getElementById('scrollTop');
+  if (scrollBtn) scrollBtn.classList.toggle('visible', window.scrollY > 400);
+}, { passive: true });
+
+const scrollTopBtn = document.getElementById('scrollTop');
+if (scrollTopBtn) {
+  scrollTopBtn.addEventListener('click', e => {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
 
 navToggle.addEventListener('click', () => {
   const open = navLinks.classList.toggle('open');
@@ -512,6 +524,13 @@ function openModal(key) {
     linkEl.innerHTML = '<i class="fa-solid fa-eye"></i> Ver proyecto';
   } else {
     linkEl.style.display = 'none';
+  }
+
+  // Botón repositorio GitHub
+  const repoEl = document.getElementById('modalRepo');
+  if (repoEl) {
+    repoEl.href = data.repo || 'https://github.com/R-Y-G-O?tab=repositories';
+    repoEl.style.display = 'inline-flex';
   }
 
   modalOverlay.classList.add('open');
@@ -1016,6 +1035,9 @@ function initRandomProject() {
             <button type="button" class="btn btn-sm btn-outline" onclick="openModal('${key}')">
               <i class="fa-solid fa-circle-info"></i> Ver detalles
             </button>
+            <a href="${data.repo || 'https://github.com/R-Y-G-O?tab=repositories'}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline">
+              <i class="fa-brands fa-github"></i> GitHub
+            </a>
           </div>
         </div>
       </article>
@@ -1090,10 +1112,12 @@ function initRandomProject() {
    INICIALIZACIÓN
    ============================================= */
 document.addEventListener('DOMContentLoaded', () => {
-  // Highlight.js
-  document.querySelectorAll('pre code').forEach(block => {
-    hljs.highlightElement(block);
-  });
+  // Highlight.js (solo si está cargado en la vista)
+  if (typeof hljs !== 'undefined') {
+    document.querySelectorAll('pre code').forEach(block => {
+      hljs.highlightElement(block);
+    });
+  }
 
   // Optimizar imágenes ya cargadas
   document.querySelectorAll('img').forEach(img => {
@@ -1131,8 +1155,4 @@ document.addEventListener('DOMContentLoaded', () => {
   if (aboutSection && aboutSection.querySelector('.stat-num')) {
     counterObserver.observe(aboutSection);
   }
-
-  // Habilidades
-  const skillsSection = document.getElementById('habilidades');
-  if (skillsSection) skillsObserver.observe(skillsSection);
 });

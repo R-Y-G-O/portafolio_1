@@ -649,3 +649,26 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---- Botón continuar a la siguiente sección ---- */
+.next-section-bar {
+  padding: 0 0 3rem;
+}
+
+.next-section-bar .container {
+  display: flex;
+  justify-content: center;
+}
+
+.next-section-btn {
+  padding: 0.85rem 1.75rem;
+  font-weight: 600;
+}
+
+.next-section-btn i {
+  transition: transform var(--transition);
+}
+
+.next-section-btn:hover i {
+  transform: translateX(4px);
+}

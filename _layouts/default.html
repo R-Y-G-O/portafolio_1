@@ -9,6 +9,16 @@
 
   <main>
     {{ content }}
+    {% if next_url and next_label %}
+      <div class="next-section-bar">
+        <div class="container">
+          <a href="{{ next_url }}" class="btn btn-primary next-section-btn">
+            <span>Continuar a {{ next_label }}</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    {% endif %}
   </main>
 
   {% include footer.html %}

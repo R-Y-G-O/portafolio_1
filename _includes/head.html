@@ -1,25 +1,19 @@
 <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Portafolio de Ronald Yamir Gallo Oliva, Ingeniero de Software especializado en proyectos web, Laravel, PHP, JavaScript y diseño responsive." />
-  <meta property="og:title" content="R.Y.G.O | {{ page.title }}" />
+  <meta property="og:title" content="R.Y.G.O | {{ title | default: 'Portafolio' }}" />
   <meta property="og:description" content="Portafolio de proyectos web y aplicaciones full stack con enfoque en rendimiento, diseño y usabilidad." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="imagenes/proyectos_img/alveappweb/alveappweb.png" />
   <meta property="og:url" content="https://example.com/" />
   <meta name="theme-color" content="#0f172a" />
-  <title>R.Y.G.O | {{ page.title }}</title>
+  <title>R.Y.G.O | {{ title | default: 'Portafolio' }}</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23e8e8e8' font-family='monospace' font-size='24' font-weight='700'%3E%26lt;/%26gt;%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
+  {% if page.url == "/" or page.url == "/codigo.html" %}
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
-  <link rel="stylesheet" href="estilos/base.css" />
-  <link rel="stylesheet" href="estilos/navbar.css" />
-  <link rel="stylesheet" href="estilos/hero.css" />
-  <link rel="stylesheet" href="estilos/sections.css" />
-  <link rel="stylesheet" href="estilos/projects.css" />
-  <link rel="stylesheet" href="estilos/code.css" />
-  <link rel="stylesheet" href="estilos/skills.css" />
-  <link rel="stylesheet" href="estilos/contact.css" />
-  <link rel="stylesheet" href="estilos/footer.css" />
-  <link rel="stylesheet" href="estilos/modal.css" />
+  {% endif %}
+  <link rel="stylesheet" href="estilos/bundle.min.css" />
