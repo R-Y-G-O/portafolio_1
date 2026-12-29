@@ -944,7 +944,7 @@ function initFaqAccordion() {
 }
 
 /* =============================================
-   PROYECTO ALEATORIO EN INICIO
+   CARRUSEL DE PROYECTOS EN INICIO (cada 5s si es visible)
    ============================================= */
 function initRandomProject() {
   const container = document.getElementById('randomProjectContainer');
@@ -953,15 +953,14 @@ function initRandomProject() {
   const keys = Object.keys(projectData);
   if (keys.length === 0) return;
 
-  let currentKey = null;
+  let currentIndex = Math.floor(Math.random() * keys.length);
+  let timer = null;
+  let isVisible = false;
+  let isHovered = false;
 
-  function renderRandom(avoidKey = null) {
-    const pool = keys.length > 1 && avoidKey
-      ? keys.filter(k => k !== avoidKey)
-      : keys;
-    const key = pool[Math.floor(Math.random() * pool.length)];
-    currentKey = key;
-
+  function renderSlide(index) {
+    currentIndex = (index + keys.length) % keys.length;
+    const key = keys[currentIndex];
     const data = projectData[key];
     const action = getProjectAction(key);
     const hasImg = data.images && data.images.length > 0;
@@ -993,8 +992,12 @@ function initRandomProject() {
       .map(t => `<span class="tech-tag">${t}</span>`)
       .join('');
 
+    const dotsHtml = keys
+      .map((_, i) => `<button type="button" class="carousel-dot${i === currentIndex ? ' active' : ''}" data-index="${i}" aria-label="Ir al proyecto ${i + 1}"></button>`)
+      .join('');
+
     container.innerHTML = `
-      <article class="random-project-card">
+      <article class="random-project-card carousel-slide-enter">
         <div class="random-project-media">
           ${mediaHtml}
         </div>
@@ -1016,15 +1019,71 @@ function initRandomProject() {
           </div>
         </div>
       </article>
+      <div class="project-carousel-controls">
+        <button type="button" class="carousel-nav-btn" data-dir="-1" aria-label="Proyecto anterior">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div class="carousel-dots">${dotsHtml}</div>
+        <button type="button" class="carousel-nav-btn" data-dir="1" aria-label="Siguiente proyecto">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
     `;
+
+    container.querySelectorAll('.carousel-dot').forEach(dot => {
+      dot.addEventListener('click', () => {
+        renderSlide(Number(dot.dataset.index));
+        syncTimer();
+      });
+    });
+
+    container.querySelectorAll('.carousel-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        renderSlide(currentIndex + Number(btn.dataset.dir));
+        syncTimer();
+      });
+    });
   }
 
-  renderRandom();
-
-  const shuffleBtn = document.getElementById('shuffleProjectBtn');
-  if (shuffleBtn) {
-    shuffleBtn.addEventListener('click', () => renderRandom(currentKey));
+  function startTimer() {
+    if (timer || !isVisible || isHovered) return;
+    timer = setInterval(() => {
+      renderSlide(currentIndex + 1);
+    }, 5000);
   }
+
+  function stopTimer() {
+    if (!timer) return;
+    clearInterval(timer);
+    timer = null;
+  }
+
+  function syncTimer() {
+    stopTimer();
+    startTimer();
+  }
+
+  renderSlide(currentIndex);
+
+  container.addEventListener('mouseenter', () => {
+    isHovered = true;
+    stopTimer();
+  });
+
+  container.addEventListener('mouseleave', () => {
+    isHovered = false;
+    startTimer();
+  });
+
+  const carouselObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      isVisible = entry.isIntersecting;
+      if (isVisible) startTimer();
+      else stopTimer();
+    });
+  }, { threshold: 0.25 });
+
+  carouselObserver.observe(container);
 }
 
 /* =============================================

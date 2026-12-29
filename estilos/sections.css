@@ -250,18 +250,72 @@
   color: var(--text);
 }
 
-/* ---- Proyecto Aleatorio ---- */
+/* ---- Carrusel de Proyectos en Inicio ---- */
 .random-project-wrap {
   max-width: 960px;
   margin: 0 auto;
 }
 
-.random-project-toolbar {
+.carousel-slide-enter {
+  animation: carouselFadeIn 0.35s ease;
+}
+
+@keyframes carouselFadeIn {
+  from {
+    opacity: 0.45;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.project-carousel-controls {
   display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  margin-bottom: 1.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.15rem;
+}
+
+.carousel-nav-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  transition: all var(--transition);
+}
+
+.carousel-nav-btn:hover {
+  border-color: var(--primary);
+  color: var(--text);
+  background: var(--bg-alt);
+}
+
+.carousel-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.carousel-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--border);
+  transition: width var(--transition), background var(--transition);
+}
+
+.carousel-dot.active {
+  width: 24px;
+  background: var(--primary);
 }
 
 .random-project-card {
