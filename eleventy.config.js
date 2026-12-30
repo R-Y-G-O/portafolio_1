@@ -34,6 +34,7 @@ module.exports = function(eleventyConfig) {
   });
 
   // Copiar archivos estáticos directamente a la carpeta de salida (_site)
+  eleventyConfig.addPassthroughCopy("estilos");
   eleventyConfig.addPassthroughCopy("js");
   eleventyConfig.addPassthroughCopy("imagenes");
   eleventyConfig.addPassthroughCopy("videos");
@@ -41,14 +42,13 @@ module.exports = function(eleventyConfig) {
   eleventyConfig.addPassthroughCopy("certificados");
   eleventyConfig.addPassthroughCopy("proyectos_realizados");
 
-  // Unificar y minificar CSS en un solo archivo para reducir peticiones HTTP
-  eleventyConfig.on("eleventy.after", ({ dir }) => {
+  // Unificar y minificar CSS antes de copiar estilos a _site (compatible con --serve y Live Server)
+  eleventyConfig.on("eleventy.before", () => {
+    const cssDir = path.join(__dirname, "estilos");
     const cssParts = CSS_BUNDLE_ORDER.map(file =>
-      fs.readFileSync(path.join(__dirname, "estilos", file), "utf8")
+      fs.readFileSync(path.join(cssDir, file), "utf8")
     );
-    const outDir = path.join(__dirname, dir.output, "estilos");
-    fs.mkdirSync(outDir, { recursive: true });
-    fs.writeFileSync(path.join(outDir, "bundle.min.css"), minifyCss(cssParts.join("\n")), "utf8");
+    fs.writeFileSync(path.join(cssDir, "bundle.min.css"), minifyCss(cssParts.join("\n")), "utf8");
   });
 
   return {
