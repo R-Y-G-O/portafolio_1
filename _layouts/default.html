@@ -9,11 +9,13 @@
 
   <main>
     {{ content }}
-    {% if next_url and next_label %}
+    {% assign resolved_next_url = next_url | default: page.next_url %}
+    {% assign resolved_next_label = next_label | default: page.next_label %}
+    {% if resolved_next_url and resolved_next_label %}
       <div class="next-section-bar">
         <div class="container">
-          <a href="{{ next_url }}" class="btn btn-primary next-section-btn">
-            <span>Continuar a {{ next_label }}</span>
+          <a href="{{ resolved_next_url }}" class="btn btn-primary next-section-btn">
+            <span>Continuar a {{ resolved_next_label }}</span>
             <i class="fa-solid fa-arrow-right"></i>
           </a>
         </div>
