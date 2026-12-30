@@ -27,6 +27,27 @@ module.exports = function(eleventyConfig) {
   // Evitar que Eleventy procese subproyectos estáticos o el README como páginas del sitio
   eleventyConfig.ignores.add("proyectos_realizados/**");
   eleventyConfig.ignores.add("README.md");
+  eleventyConfig.watchIgnores.add("_data/build.json");
+
+  // Incrementar versión de compilación en cada `npm run build`
+  const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, "package.json"), "utf8"));
+  const baseVersion = (pkg.version || "1.0.0").split(".").slice(0, 2).join(".");
+  const dataDir = path.join(__dirname, "_data");
+  const buildFile = path.join(dataDir, "build.json");
+  let buildNum = 0;
+  if (fs.existsSync(buildFile)) {
+    try {
+      buildNum = Number(JSON.parse(fs.readFileSync(buildFile, "utf8")).build) || 0;
+    } catch (_) {
+      buildNum = 0;
+    }
+  }
+  if (!process.argv.includes("--serve")) {
+    buildNum += 1;
+    fs.mkdirSync(dataDir, { recursive: true });
+    fs.writeFileSync(buildFile, JSON.stringify({ build: buildNum, version: `v${baseVersion}.${buildNum}` }, null, 2), "utf8");
+  }
+  eleventyConfig.addGlobalData("buildVersion", `v${baseVersion}.${buildNum || 1}`);
 
   // Configurar Liquid para que sea compatible con Jekyll (archivos sin comillas en include)
   eleventyConfig.setLiquidOptions({
